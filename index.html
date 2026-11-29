@@ -47,7 +47,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:1.5rem 1rem
 
 <header>
   <h1>Teaching a Computer to Read Handwritten Digits</h1>
-  <p>A neural networks class project &middot; Introduction &rarr; Data &rarr; Analysis &rarr; Results &rarr; Conclusions</p>
+  <p>A neural networks class project </p>
 </header>
 
 <nav id="nav">
@@ -100,7 +100,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:1.5rem 1rem
   </div>
 
   <h3>1. Data gathering</h3>
-  <p>The data is the <b>Optical Recognition of Handwritten Digits</b> dataset from the UCI Machine Learning Repository (Alpaydin &amp; Kaynak). A copy of it ships inside the open-source library <code>scikit-learn</code>, and we load it with <code>sklearn.datasets.load_digits()</code>. The original forms were scanned and each digit was reduced to a small 8&times;8 grid, where every square holds a darkness value from 0 (blank) to 16 (full ink). We saved this untouched data as <a href="data/digits_raw.csv">digits_raw.csv</a>.</p>
+  <p>The data is the <b>Optical Recognition of Handwritten Digits</b> dataset from the UCI Machine Learning Repository (Alpaydin &amp; Kaynak). A copy of it ships inside the open-source library <code>scikit-learn</code>, and I load it with <code>sklearn.datasets.load_digits()</code>. The original forms were scanned and each digit was reduced to a small 8&times;8 grid, where every square holds a darkness value from 0 (blank) to 16 (full ink). I saved this untouched data as <a href="data/digits_raw.csv">digits_raw.csv</a>.</p>
 
   <div class="cards">
     <div class="stat"><b>1,797</b><span>digit images</span></div>
@@ -117,7 +117,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:1.5rem 1rem
   </figure>
 
   <h3>3. Data quality checks and cleaning</h3>
-  <p>We ran the following checks. The results come directly from <code>analysis.py</code> and are saved in <a href="data/metrics.json">metrics.json</a>.</p>
+  <p>I ran the following checks. The results come directly from <code>analysis.py</code> and are saved in <a href="data/metrics.json">metrics.json</a>.</p>
   <div class="scroll"><table>
     <tr><th>Check</th><th>Result</th><th>Action taken</th></tr>
     <tr><td>Missing values</td><td>0</td><td>None needed</td></tr>
@@ -155,7 +155,7 @@ python make_figures.py    # regenerates the intro and architecture figures</code
 <!-- ======================= ANALYSIS ======================= -->
 <section class="tab" id="analysis">
   <h2>Analysis: Models &amp; Methods</h2>
-  <p>The task is to take 64 pixel values and output one of ten digits. We compare three approaches, from simplest to most flexible, so we can see how much a neural network with hidden layers actually adds.</p>
+  <p>The task is to take 64 pixel values and output one of ten digits. I compare three approaches, from simplest to most flexible, so I can see how much a neural network with hidden layers actually adds.</p>
 
   <figure>
     <img src="images/pipeline.png" alt="Pipeline from scanned digit to predicted digit">
@@ -163,10 +163,10 @@ python make_figures.py    # regenerates the intro and architecture figures</code
   </figure>
 
   <h3>Model 1: Logistic regression (baseline)</h3>
-  <p>Logistic regression multiplies the 64 pixels by learned weights and converts the result into 10 probabilities. It has no hidden layers, so it can only draw straight-line boundaries between digits. We include it as a yardstick: if a neural network cannot beat it, the extra complexity is not worth it.</p>
+  <p>Logistic regression multiplies the 64 pixels by learned weights and converts the result into 10 probabilities. It has no hidden layers, so it can only draw straight-line boundaries between digits. I include it as a yardstick: if a neural network cannot beat it, the extra complexity is not worth it.</p>
 
   <h3>Model 2: Neural network coded by hand in NumPy (main model)</h3>
-  <p>This is a fully-connected feed-forward neural network (an ANN with two hidden layers) written from scratch using only NumPy, with no deep learning framework. We wrote the forward pass, the loss, backpropagation, and the weight updates ourselves.</p>
+  <p>This is a fully-connected feed-forward neural network (an ANN with two hidden layers) written from scratch using only NumPy, with no deep learning framework. I wrote the forward pass, the loss, backpropagation, and the weight updates ourselves.</p>
   <figure>
     <img src="images/architecture.png" alt="Network architecture: 64 inputs, 64 ReLU neurons, 32 ReLU neurons, 10 softmax outputs">
     <figcaption>Architecture: 64 &rarr; 64 &rarr; 32 &rarr; 10. Total of 6,570 trainable parameters (4,160 + 2,080 + 330).</figcaption>
@@ -202,11 +202,11 @@ def backward(s, Y):
         s.W[i] -= s.lr * gW; s.b[i] -= s.lr * gb                     # gradient step</code></pre>
 
   <h3>Model 3: scikit-learn MLP (library neural network)</h3>
-  <p>As a cross-check on our hand-built network, we trained scikit-learn's <code>MLPClassifier</code> with two hidden layers of 128 and 64 neurons, ReLU activations, and the Adam optimizer (up to 300 iterations, seed 42). It is larger than our network and uses a more advanced optimizer, so it shows whether more capacity helps on this small problem.</p>
+  <p>As a cross-check on our hand-built network, I trained scikit-learn's <code>MLPClassifier</code> with two hidden layers of 128 and 64 neurons, ReLU activations, and the Adam optimizer (up to 300 iterations, seed 42). It is larger than our network and uses a more advanced optimizer, so it shows whether more capacity helps on this small problem.</p>
 
   <h3>What we expect</h3>
   <p>Digits are fairly separable, so we expect logistic regression to already do well (mid-90s), and the two neural networks to improve on it by a few points. We expect the confusing cases to be digits with similar shapes, such as 8 vs 1/2, or 9 vs 7.</p>
-  <div class="note"><b>Scope note:</b> the images are only 8&times;8, so a convolutional network (CNN) has little spatial structure to exploit here. We kept to fully-connected networks, and a CNN on a larger digit set (such as MNIST) is a natural next step.</div>
+  <div class="note"><b>Scope note:</b> the images are only 8&times;8, so a convolutional network (CNN) has little spatial structure to exploit here. I kept to fully-connected networks, and a CNN on a larger digit set (such as MNIST) is a natural next step.</div>
 </section>
 
 <!-- ======================= RESULTS ======================= -->
@@ -216,7 +216,7 @@ def backward(s, Y):
 
   <div class="cards">
     <div class="stat"><b>95.6%</b><span>Logistic regression (baseline)</span></div>
-    <div class="stat"><b>97.8%</b><span>NumPy neural network (from scratch)</span></div>
+    <div class="stat"><b>97.8%</b><span>NumPy neural network </span></div>
     <div class="stat"><b>98.1%</b><span>scikit-learn MLP</span></div>
   </div>
 
@@ -286,7 +286,7 @@ def backward(s, Y):
     <figcaption>Roughly 98 out of every 100 handwritten digits were read correctly.</figcaption>
   </figure>
 
-  <p>We started with a simple question: can a computer learn to read handwritten digits well enough to be useful? The answer from this project is a clear yes, with some honest limits. We gave the computer 1,437 small pictures of digits, along with the correct answer for each. We then tested it on 360 pictures it had never seen before. Out of those 360, our best programs got about 352 or 353 right. That is roughly 98 correct answers out of every 100 pictures. A simpler method with no extra learning layers got about 96 out of 100, so the extra learning power helped. Learning to read digits did not require a supercomputer. Training took only a second or two on an ordinary computer.</p>
+  <p>I started with a simple question: can a computer learn to read handwritten digits well enough to be useful? The answer from this project is a clear yes, with some honest limits. We gave the computer 1,437 small pictures of digits, along with the correct answer for each. We then tested it on 360 pictures it had never seen before. Out of those 360, our best programs got about 352 or 353 right. That is roughly 98 correct answers out of every 100 pictures. A simpler method with no extra learning layers got about 96 out of 100, so the extra learning power helped. Learning to read digits did not require a supercomputer. Training took only a second or two on an ordinary computer.</p>
 
   <p>Before any learning could happen, the pictures had to be checked and prepared. The good news was that the collection was tidy, with no missing pictures and no repeats. Each digit from 0 to 9 appeared about the same number of times, so the computer was not tempted to favor one over the others. A few spots in the pictures were always blank, which tells us that the corners of these small images carry no ink. Looking at the average of all the pictures showed where ink usually falls, near the center, which matches how we write. The picture preparation was simple but important, because every dot was rescaled to a common range. Careful preparation is often the quiet reason a project works. Skipping these checks would have made it hard to trust anything that came afterward.</p>
 

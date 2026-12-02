@@ -14,51 +14,53 @@
     var dirB = T[b].mean.dir_acc * 100, dirM = T.majority.mean.dir_acc * 100, dd = dirB - dirM;
     var strat = M.backtest[b].mean.ann_return * 100, bh = M.backtest.buy_hold.mean.ann_return * 100;
     var verR = imp > 2 ? "modestly better than" : imp < -2 ? "worse than" : "about the same as";
-    var verD = dd > 2 ? "a little better than" : dd < -2 ? "worse than" : "about the same as";
+    var verD = dd > 2 ? "a little better than" : dd > 0.5 ? "slightly better than" : dd < -2 ? "worse than" : dd < -0.5 ? "slightly worse than" : "about the same as";
     var tick = R.tickers.join(", ").replace(/, ([^,]*)$/, ", and $1");
     var days = Math.round(R.tickers.reduce(function (s, t) { return s + DR[t].rows_clean; }, 0) / R.tickers.length);
     var issues = R.tickers.reduce(function (s, t) { var d = DR[t]; return s + d.missing_values + d.duplicate_dates + d.nonpositive_prices + d.zero_volume_days; }, 0);
     var testYear = (parseInt(R.val_end.slice(0, 4), 10) + 1);
 
     var p1 = [
-      "We set out to learn whether a computer can use the recent past of a stock to say something useful about tomorrow.",
-      "We studied " + R.tickers.length + " large companies, " + tick + ", using about " + Math.round(days / 252) + " years of daily prices.",
-      "We trained three kinds of learning programs and then tested them only on the most recent years, which they never saw during training.",
+      "I set out to learn whether a computer can use the recent past of a stock to say something useful about tomorrow.",
+      "I studied " + R.tickers.length + " large companies, " + tick + ", using about " + Math.round(days / 252) + " years of daily prices.",
+      "I trained three kinds of learning programs and then tested them only on the most recent years, which they never saw during training.",
       "The short answer is that the best program's guesses about the size of tomorrow's move were " + verR + " the plain habit of always guessing an average day.",
       "For the harder question of whether the price would go up or down, it was right on " + f1(dirB) + "% of days, which is " + verD + " always guessing the more common direction (" + f1(dirM) + "%).",
       (imp > 2 || dd > 2) ? "That is a small edge, and small edges in markets are easy to lose."
-                          : "In other words, we found little evidence that the recent past carries a usable signal for these companies.",
+                          : "In other words, I found little evidence that the recent past carries a usable signal for these companies.",
       "Either way, this is a meaningful result, because knowing where a forecast does not work protects people from false confidence.",
-      "The rest of this page explains how we reached that answer and how far it can be trusted."];
+      "The rest of this page explains how I reached that answer and how far it can be trusted."];
 
     var p2 = [
       "Every forecast starts with data, and ours came from the daily trading history of " + R.tickers.length + " large American companies.",
       "The companies were " + tick + ", chosen from technology, finance, energy, and healthcare so that no single industry decided the outcome.",
       "The records run from " + R.first_date + " to " + R.last_date + ", roughly " + days.toLocaleString() + " trading days per company.",
-      "For each day we recorded the opening, highest, lowest, and closing prices, along with how many shares changed hands.",
-      "From those records we built simple signals, such as how much the price moved, how jumpy it had been, and whether it had been trending up or down.",
+      "For each day I recorded the opening, highest, lowest, and closing prices, along with how many shares changed hands.",
+      "From those records I built simple signals, such as how much the price moved, how jumpy it had been, and whether it had been trending up or down.",
       "The records were checked for gaps, repeats, and impossible values before anything was learned from them.",
       issues === 0 ? "The checks found the data to be tidy, with nothing that needed repair."
-                   : "The checks found " + issues + " small oddities across all companies, such as a missing value or a day with no trading volume, and we fixed them.",
-      "We kept everything from " + testYear + " onward completely hidden until the final test, the way a real forecaster faces an unknown future.",
+                   : "The checks found " + issues + " small oddities across all companies, such as a missing value or a day with no trading volume, and I fixed them.",
+      "I kept everything from " + testYear + " onward completely hidden until the final test, the way a real forecaster faces an unknown future.",
       "Respecting the order of time in this way is what keeps the results honest."];
 
     var p3 = [
-      "To judge the programs fairly, we compared them with simple habits that need no learning at all.",
+      "To judge the programs fairly, I compared them with simple habits that need no learning at all.",
       "One habit is to always guess an average day, and another is to always guess whichever direction was more common in the past.",
-      "Our best program, " + PLAIN[b] + ", missed the size of the next day's move by about " + f2(br * 100) + " percentage points on average, compared with " + f2(zero * 100) + " for the average-day guess.",
+      "My best program, " + PLAIN[b] + ", missed the size of the next day's move by about " + f2(br * 100) + " percentage points on average, compared with " + f2(zero * 100) + " for the average-day guess.",
       "That is " + f1(Math.abs(imp)) + "% " + (imp >= 0 ? "better" : "worse") + " than the average-day guess.",
-      "Among the three programs, the one with the smallest miss on the hidden years was " + PLAIN[bestTest] + (bestTest === b ? ", the same one we picked in advance." : ", which differs from the one we picked in advance, a reminder that rankings can shift."),
+      "Among the three programs, the one with the smallest miss on the hidden years was " + PLAIN[bestTest] + (bestTest === b ? ", the same one I picked in advance." : ", which differs from the one I picked in advance, a reminder that rankings can shift."),
       "Picking the favorite before looking at the hidden years matters, because choosing afterward would flatter the results.",
       "On the up-or-down question, the best program was right on " + f1(dirB) + "% of days, against " + f1(dirM) + "% for always guessing the more common direction.",
-      Math.abs(dd) <= 2 ? "A gap that small is well within what luck alone can produce."
+      Math.abs(dd) <= 0.5 ? "A gap that small is well within what luck alone can produce."
+        : (dd < 0 && dd >= -2) ? "The learning program did slightly worse than the simple habit, though with only a few hundred days per company a gap of this size could still be luck."
+        : Math.abs(dd) <= 2 ? "The gap is small, and with only a few hundred days per company it could easily be luck."
         : dd > 2 ? "The gap is positive but modest, and with a few hundred days per company it could still partly reflect luck."
                  : "Here the learning program actually did worse than the simple habit.",
       "The pictures below show where the guesses landed and which mistakes were most common."];
 
     var p4 = [
       "A natural follow-up is whether such guesses could have made money.",
-      "To find out, we ran a simple what-if test on the hidden years.",
+      "To find out, I ran a simple what-if test on the hidden years.",
       "On each day, the program held the stock when it predicted a rise and stayed in cash otherwise.",
       "Averaged across the " + R.tickers.length + " companies, this approach would have earned about " + f1(strat) + "% per year, compared with " + f1(bh) + "% per year for simply buying and holding.",
       "So the program " + (strat > bh ? "came out ahead of" : "did not beat") + " buy-and-hold in this test.",
@@ -73,9 +75,9 @@
       "Second, evaluation matters more than the model: a fair test on unseen years is what separates a real finding from a lucky one.",
       "Third, doing better than a simple baseline is a high bar, and clearing it by a small margin is not the same as being useful.",
       "This work also has limits.",
-      "We studied " + R.tickers.length + " large, well-known companies over one period, and results could differ for smaller companies or other eras.",
-      "We used only price and trading volume, while real prices also respond to news, earnings, and the economy.",
-      "We trained each program once, so a different random start could shift the numbers slightly.",
+      "I studied " + R.tickers.length + " large, well-known companies over one period, and results could differ for smaller companies or other eras.",
+      "I used only price and trading volume, while real prices also respond to news, earnings, and the economy.",
+      "I trained each program once, so a different random start could shift the numbers slightly.",
       "Future work could add news text and economic data, test more companies and periods, repeat training several times, and estimate how uncertain each prediction is."];
     return [p1, p2, p3, p4, p5];
   }

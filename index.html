@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can Neural Networks Forecast Stock Moves?</title>
+<style>
+:root{--bg:#f7f8fb;--card:#fff;--text:#1d2433;--muted:#5b6578;--accent:#2f5fd0;--accent2:#e8eefc;--border:#dde2ee;--code:#f1f3f9;--warn:#fff4e5;--warnb:#e8772e}
+@media (prefers-color-scheme:dark){:root{--bg:#10141d;--card:#181e2b;--text:#e6e9f2;--muted:#9aa4ba;--accent:#7fa3ff;--accent2:#202a44;--border:#2b3550;--code:#0f1420;--warn:#3a2a14;--warnb:#e8a15a}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+header{background:linear-gradient(135deg,#14325e,#2f5fd0);color:#fff;padding:2.2rem 1rem 1.6rem;text-align:center}
+header h1{margin:0 0 .4rem;font-size:clamp(1.5rem,4vw,2.3rem)}header p{margin:0;opacity:.92}
+nav{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--border);display:flex;flex-wrap:wrap;justify-content:center;gap:.25rem;padding:.5rem}
+nav a{padding:.5rem .95rem;border-radius:999px;text-decoration:none;color:var(--muted);font-weight:600;font-size:.95rem}
+nav a:hover{background:var(--accent2);color:var(--accent)}nav a.active{background:var(--accent);color:#fff}
+main{max-width:1000px;margin:1.5rem auto;padding:0 1rem 3rem}
+section.tab{display:none;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.5rem 1.6rem}
+section.tab.active{display:block}
+h2{margin-top:0;font-size:1.7rem;border-bottom:3px solid var(--accent);display:inline-block;padding-bottom:.15rem}
+h3{margin-top:2rem;color:var(--accent)}
+figure{margin:1.3rem 0;text-align:center}figure img{max-width:100%;height:auto;border-radius:10px;border:1px solid var(--border);background:#fff}
+figcaption{font-size:.88rem;color:var(--muted);margin-top:.4rem}
+.links{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}
+.links a{background:var(--accent);color:#fff;text-decoration:none;padding:.55rem 1rem;border-radius:8px;font-weight:600;font-size:.92rem}
+table{border-collapse:collapse;width:100%;margin:1rem 0;font-size:.9rem}th,td{border:1px solid var(--border);padding:.45rem .65rem;text-align:left}th{background:var(--accent2)}
+.scroll{overflow-x:auto}
+pre{background:var(--code);border:1px solid var(--border);border-radius:10px;padding:1rem;overflow-x:auto;font-size:.82rem;line-height:1.5}
+code{background:var(--code);padding:.1rem .35rem;border-radius:5px;font-size:.88em}pre code{padding:0;background:none}
+.note{border-left:4px solid var(--accent);background:var(--accent2);padding:.7rem 1rem;border-radius:0 10px 10px 0;margin:1.2rem 0}
+.warn{display:none;border-left:4px solid var(--warnb);background:var(--warn);padding:.7rem 1rem;border-radius:0 10px 10px 0;margin:1.2rem 0}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:1.5rem 1rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>Can Neural Networks Forecast Tomorrow's Stock Move?</h1>
+  <p>Comparing ANN, CNN and LSTM networks on five large U.S. stocks &middot; Neural Networks class project</p>
+</header>
+<nav id="nav">
+  <a href="#introduction">Introduction</a><a href="#data">Data &amp; Prep</a><a href="#analysis">Analysis</a>
+  <a href="#results">Results</a><a href="#conclusions">Conclusions</a><a href="#about">About Me</a>
+</nav>
+<main>
+
+<section class="tab" id="introduction">
+  <h2>Introduction</h2>
+  <figure><img src="images/forecast_idea.png" alt="Illustration of a price curve with a 30-day window and an unknown tomorrow">
+  <figcaption>The question: given the recent past, what can we say about tomorrow?</figcaption></figure>
+
+  <p>Every trading day, millions of people buy and sell small pieces of companies called stocks. The price of a stock moves up and down all day as buyers and sellers disagree about what a company is worth. At the end of the day, the final price is recorded, and a long history of these prices builds up over the years. A natural question follows from that history: can anyone use the past to say something useful about tomorrow? This project studies exactly that question for the shares of five large American companies from different industries. It asks whether patterns in recent price moves and trading activity contain any signal about the next day's move. It also asks, just as importantly, how much better such a signal is than simply guessing. The topic belongs to a field often called financial forecasting, which sits where money, statistics, and computing meet.</p>
+
+  <p>People have tried to predict markets for as long as markets have existed. Early traders studied hand-drawn price charts and looked for shapes they believed repeated. In the twentieth century, economists began to argue that prices already reflect what is publicly known, so tomorrow's move should be close to unpredictable. This view is known as the efficient market hypothesis, and it remains a subject of lively debate. Others noticed that markets show short-lived habits, such as periods of calm followed by periods of wild swings. Computers changed the game, because anyone could now store decades of prices and test ideas in minutes. Today, large investment firms employ teams of scientists to search for even tiny, fleeting advantages. Any such advantage is hard to find because as soon as many people exploit it, it tends to shrink or disappear. Studying the question in a classroom setting therefore requires care, honesty, and a healthy dose of humility about what is possible.</p>
+
+  <figure><img src="results/prices.png" alt="Price history of the five companies, scaled to start at one">
+  <figcaption>Fifteen years of price history for the five companies in this project (appears after the results are generated).</figcaption></figure>
+
+  <p>Stock prices matter to far more people than active traders. Many workers have retirement savings invested in the stock market through pension plans and funds. Families saving for a home or a child's education watch these markets rise and fall. Companies themselves depend on their share price when they raise money to grow or hire. Banks, insurers, and universities hold investments whose value changes with the market. Everyday savers may never pick a stock, yet a market downturn can still change their plans. Because so many people are exposed, even small improvements in understanding market risk can be valuable. At the same time, people can be hurt by overconfident claims about prediction, especially when those claims are built on weak evidence.</p>
+
+  <p>Forecasting prices touches several practical decisions. An investor might use a forecast to decide whether to hold, buy, or sell. A risk manager might use a forecast of how wild the market will be to decide how much to set aside for losses. A company treasurer might use it to time when to convert money from one form to another. Regulators and researchers study these questions to understand how markets behave and where they might break. A forecast does not need to be perfect to be useful, but it does need to beat an honest comparison. A common honest comparison is simply guessing that tomorrow will look like an average day. This is why careful testing on days the forecaster has never seen is the heart of the topic. It also explains why a result that shows no advantage can be a valuable finding rather than a failure.</p>
+
+  <p>Predicting stock prices is hard for reasons that anyone can appreciate. Prices respond to news, rumors, interest rates, politics, and the moods of millions of people, most of which cannot be measured in a spreadsheet. A single surprise, such as a sudden announcement or a global event, can move prices more than months of ordinary trading. Markets also change over time, so a pattern that held in one decade may vanish in the next. Daily price changes are mostly small and noisy, which makes real signals hard to separate from luck. It is also easy to fool yourself, because with enough attempts some pattern will always look impressive in hindsight. For this reason, the way a forecast is tested matters as much as the forecast itself. A fair look at this topic therefore asks not only what is possible, but how confident we can be in any answer.</p>
+</section>
+
+<section class="tab" id="data">
+  <h2>Data &amp; Prep</h2>
+  <div class="warn needs-results"><b>Results not generated yet.</b> Run <code>code/run_all.py</code> (see the Analysis tab) and upload the new <code>results/</code> and <code>data/</code> folders. The tables and figures below fill in automatically.</div>
+  <div class="warn dry"><b>Dry-run output.</b> These numbers came from a test run, not real market data. Re-run <code>run_all.py</code> without <code>--dry-run</code>.</div>
+  <div class="links">
+    <a href="https://github.com/09shresthapandey-svg/neural_network_project/tree/main/data/raw">&#11015; Raw data (CSV per company)</a>
+    <a href="https://github.com/09shresthapandey-svg/neural_network_project/tree/main/data/clean">&#11015; Cleaned data + features</a>
+    <a href="https://github.com/09shresthapandey-svg/neural_network_project/blob/main/code/pipeline.py">&#128196; Cleaning &amp; feature code</a>
+    <a href="https://github.com/09shresthapandey-svg/neural_network_project/blob/main/code/run_all.py">&#128196; Full pipeline code</a>
+    <a href="results/metrics.json">&#128202; metrics.json</a>
+  </div>
+
+  <h3>1. Data gathering</h3>
+  <p>Daily prices for five large U.S. companies were downloaded from Yahoo Finance with the open-source <code>yfinance</code> library: <b>Apple (AAPL)</b> and <b>Microsoft (MSFT)</b> for technology, <b>JPMorgan Chase (JPM)</b> for finance, <b>Exxon Mobil (XOM)</b> for energy, and <b>Johnson &amp; Johnson (JNJ)</b> for healthcare. Choosing different industries keeps one sector from deciding the outcome. Prices are adjusted for stock splits and dividends. Each file has the date, open, high, low, close and volume, covering <b id="data-range">2012 to the present</b>. The untouched downloads are saved in <code>data/raw/</code>, and rerunning the code reuses them so results are identical.</p>
+
+  <h3>2. Nature of the dataset</h3>
+  <p>This is a <b>multivariate time series</b>: one row per trading day per company. The prediction target is the <b>next trading day's log return</b>, the percentage change in price from today's close to tomorrow's close. A second question is derived from it: will tomorrow be an <b>up</b> or a <b>down</b> day? Daily returns are small, noisy and centered near zero, which is what makes this problem hard.</p>
+  <figure><img src="results/returns_vol.png" alt="Distribution of daily returns and average volatility over time"><figcaption>Daily returns cluster near zero, and volatility comes in calm and stormy periods.</figcaption></figure>
+
+  <h3>3. Cleaning and validation</h3>
+  <p>The raw files were checked for missing values, duplicated dates, non-positive prices and zero-volume days. Duplicates were dropped, impossible prices removed, and isolated gaps filled with the previous day's value (a fill that uses only the past). Days with moves over 20% were counted but kept, since they are real market events. Results of these checks for every company:</p>
+  <div id="data-table"></div>
+
+  <h3>4. Data preparation and features</h3>
+  <p>Ten features were computed for every day using only information available that day (no peeking at the future):</p>
+  <div class="scroll"><table>
+    <tr><th>Feature</th><th>Meaning</th></tr>
+    <tr><td><code>ret</code></td><td>Today's log return</td></tr>
+    <tr><td><code>hl_range</code></td><td>(High &minus; Low) / Close, the day's price range</td></tr>
+    <tr><td><code>oc_return</code></td><td>(Close &minus; Open) / Open</td></tr>
+    <tr><td><code>volume_chg</code></td><td>Log change in trading volume</td></tr>
+    <tr><td><code>sma5_20</code></td><td>5-day average price / 20-day average price &minus; 1 (trend)</td></tr>
+    <tr><td><code>rsi14</code></td><td>Relative Strength Index (14 days), scaled 0 to 1</td></tr>
+    <tr><td><code>macd_hist</code></td><td>MACD histogram divided by price (momentum)</td></tr>
+    <tr><td><code>vol10</code>, <code>vol20</code></td><td>10-day and 20-day standard deviation of returns (volatility)</td></tr>
+    <tr><td><code>mom5</code></td><td>5-day price momentum</td></tr>
+  </table></div>
+  <ul>
+    <li><b>Windows:</b> each sample is the last <b>30 days</b> of the 10 features (a 30&times;10 array). The label is the <i>next</i> day's return.</li>
+    <li><b>Time-ordered split (no shuffling):</b> train up to 2020-12-31, validation 2021 &ndash; 2022, and a <b>test set of 2023 onward</b> that is untouched until the end.</li>
+    <li><b>Scaling:</b> features are standardized using the <b>training period only</b>, then applied to validation and test, which prevents information leaking from the future. Values are clipped to &plusmn;8 standard deviations. The target is divided by the training standard deviation for stable training, and predictions are converted back.</li>
+    <li><b>Label preparation:</b> the direction label is "up" if the next-day return is above zero, otherwise "down". Class balance is close to 50/50.</li>
+  </ul>
+  <figure><img src="results/split_timeline.png" alt="Timeline of train, validation and test periods"><figcaption>Train, validation and test periods.</figcaption></figure>
+  <figure><img src="results/feature_corr.png" alt="Correlation heatmap of the features" style="max-width:520px"><figcaption>Correlations between the features and the next-day return. Notice how weak the link to tomorrow is.</figcaption></figure>
+</section>
+
+<section class="tab" id="analysis">
+  <h2>Analysis: Models &amp; Methods</h2>
+  <h3>Question and expectations</h3>
+  <p><b>Question:</b> can neural networks that read the last 30 days of price and volume features predict the next day's return, and its direction, better than simple guesses that need no learning?</p>
+  <p><b>What I expect:</b> daily stock returns are very noisy, so I expect any advantage to be small. The memory network (LSTM) may help if there is order-dependent structure, but they could just as easily fit noise. I also expect the simple guesses to be hard to beat. A result of "no advantage" would still be informative.</p>
+
+  <h3>Reference guesses (no learning)</h3>
+  <ul>
+    <li><b>Zero baseline:</b> predict a return of 0 every day, the "average day" guess. Its error is the natural yardstick.</li>
+    <li><b>Majority direction:</b> always predict the direction that was most common in the training years.</li>
+  </ul>
+
+  <h3>Neural network models</h3>
+  <p>Three architectures were built with TensorFlow/Keras. Each takes a 30&times;10 window and outputs one number, the predicted next-day return.</p>
+  <figure><img src="images/architectures.png" alt="Block diagrams of the ANN, CNN and LSTM architectures"><figcaption>The three architectures.</figcaption></figure>
+  <div id="model-table"></div>
+  <ul>
+    <li><b>ANN:</b> a plain fully connected network. It treats the window as a flat list and shows what a model without any sense of order can do.</li>
+    <li><b>CNN (1D):</b> convolution filters slide along time and look for short, repeated patterns, such as a few days of rising then falling.</li>
+    <li><b>LSTM:</b> reads the 30 days in order and keeps a memory through gates that decide what to remember and forget.</li>
+  </ul>
+  <p><b>Training setup:</b> mean squared error loss, Adam optimizer (learning rate 0.001), batch size 64, up to 60 epochs, and <b>early stopping</b> on validation loss (patience 8, best weights restored). Dropout (0.2) is used to limit overfitting. Each model is trained separately for each company with seed 42. Models are compared on the validation years first, and the best one is chosen from that, not from the test years.</p>
+  <figure><img src="results/training_curves.png" alt="Training and validation loss curves for the three models"><figcaption>Training and validation loss for each model (first company).</figcaption></figure>
+
+  <h3>How the models are evaluated</h3>
+  <ul>
+    <li><b>RMSE and MAE</b> of the predicted next-day return (smaller is better), compared with the zero baseline.</li>
+    <li><b>Direction accuracy:</b> how often the sign of the prediction matches the sign of the actual move, compared with the majority baseline.</li>
+    <li><b>Confusion matrix</b> of up/down predictions on the test years.</li>
+    <li><b>What-if back-test:</b> hold the stock when the model predicts "up" and hold cash otherwise, compared with buy-and-hold. Annualized return and Sharpe ratio are reported (no trading costs, a deliberately simple test).</li>
+  </ul>
+
+  <h3>Reproduce everything</h3>
+<pre><code>pip install tensorflow yfinance pandas numpy scikit-learn matplotlib seaborn
+cd code
+python run_all.py            # downloads data, trains all models, writes results/ and data/clean/
+python make_static_figures.py</code></pre>
+</section>
+
+<section class="tab" id="results">
+  <h2>Results</h2>
+  <div class="warn needs-results"><b>Results not generated yet.</b> Run <code>code/run_all.py</code> and upload the <code>results/</code> folder.</div>
+  <div class="warn dry"><b>Dry-run output.</b> These numbers are from a pipeline test, not real data or real neural networks.</div>
+  <p>All numbers are measured on the <b>test years (2023 onward)</b>, which no model saw during training or model selection. Metrics are averaged over the five companies. Code: <a href="https://github.com/09shresthapandey-svg/neural_network_project/blob/main/code/run_all.py">run_all.py</a>. Raw numbers: <a href="results/metrics.json">metrics.json</a>, <a href="results/test_predictions.csv">test_predictions.csv</a>.</p>
+
+  <h3>Model comparison</h3>
+  <div id="results-table"></div>
+  <p style="font-size:.88rem;color:var(--muted)">RMSE and MAE are in percentage points of daily return. "vs zero baseline" is the change in RMSE relative to always predicting zero (negative is better).</p>
+  <figure><img src="results/model_comparison.png" alt="Bar charts of error and direction accuracy by model"><figcaption>Left: error relative to the zero baseline. Right: direction accuracy versus the majority-direction baseline.</figcaption></figure>
+
+  <h3>Confusion matrices (up vs down)</h3>
+  <figure><img src="results/confusion_all.png" alt="Confusion matrices for the three networks"><figcaption>Up/down predictions for each network, pooled over the five companies.</figcaption></figure>
+  <figure><img src="results/confusion_best.png" alt="Confusion matrix of the best model" style="max-width:420px"><figcaption>Best model on validation: <b id="best-name"></b>.</figcaption></figure>
+
+  <h3>Best model, company by company</h3>
+  <div id="per-ticker"></div>
+  <figure><img src="results/pred_vs_actual.png" alt="Predicted versus actual returns"><figcaption>Predicted versus actual returns for the first company. Predictions are far smaller than real moves, a typical sign of a weak signal.</figcaption></figure>
+
+  <h3>What-if back-test</h3>
+  <div id="bt-table"></div>
+  <figure><img src="results/backtest.png" alt="Growth of one dollar, strategy versus buy and hold"><figcaption>Growth of $1 on the test years. No trading fees or taxes are included.</figcaption></figure>
+
+  <h3>How to read these results</h3>
+  <ul>
+    <li>A model is only useful if it clearly beats the zero baseline and the majority-direction baseline on the test years.</li>
+    <li>The test period is a few hundred days per company, so small differences can be luck.</li>
+    <li>Each model was trained once per company, and neural network results vary with the random seed.</li>
+    <li>The back-test ignores costs and uses one market period; it is an illustration, not trading advice.</li>
+  </ul>
+</section>
+
+<section class="tab" id="conclusions">
+  <h2>Conclusions</h2>
+  <div class="warn needs-results"><b>Results not generated yet.</b> This page writes itself from the results once <code>run_all.py</code> has been run.</div>
+  <div class="warn dry"><b>Dry-run output.</b> This story reflects test data, not real results.</div>
+  <div id="story"></div>
+</section>
+
+<section class="tab" id="about">
+  <h2>About Me</h2>
+  <p><b>Shrestha Pandey</b></p>
+  <p>Master's student in Data Science, University of Colorado Boulder.</p>
+  <p>I am an AI enthusiast with a passion for turning data into systems that learn and make useful predictions. This project, built for my Neural Networks class, let me compare several network designs on a problem where honest evaluation matters more than a flashy number. I enjoy machine learning, data analytics, and explaining technical ideas in a way anyone can follow.</p>
+  <div class="links">
+    <a href="https://www.linkedin.com/in/shrestha-pandey-55874024b">LinkedIn</a>
+    <a href="https://github.com/09shresthapandey-svg">GitHub</a>
+  </div>
+  <h3>Project resources</h3>
+  <ul>
+    <li><a href="https://github.com/09shresthapandey-svg/neural_network_project">GitHub repository</a> &middot; <a href="results/metrics.json">metrics.json</a> &middot; <a href="results/model_summaries.txt">Keras model summaries</a></li>
+    <li>Data: daily prices from Yahoo Finance, downloaded with the <code>yfinance</code> library for educational use (copies in <code>data/raw</code>).</li>
+    <li>Tools: Python, TensorFlow/Keras, pandas, NumPy, scikit-learn, Matplotlib, seaborn.</li>
+  </ul>
+</section>
+</main>
+<footer>Neural Networks class project &middot; 2026 Fall Term &middot; Not financial advice</footer>
+<script src="assets/app.js"></script>
+<script>
+(function(){
+  var ids=["introduction","data","analysis","results","conclusions","about"];
+  function show(){
+    var h=(location.hash||"#introduction").slice(1); if(ids.indexOf(h)<0) h="introduction";
+    ids.forEach(function(id){document.getElementById(id).classList.toggle("active",id===h)});
+    document.querySelectorAll("#nav a").forEach(function(a){a.classList.toggle("active",a.getAttribute("href")==="#"+h)});
+    window.scrollTo(0,0);
+  }
+  window.addEventListener("hashchange",show); show();
+})();
+</script>
+</body>
+</html>
